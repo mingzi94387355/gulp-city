@@ -15,11 +15,11 @@
 
 ## 仓库内容
 
-- `site/`：可直接托管的完整静态站点，全部游戏逻辑、Three.js、样式与字体都在这里，不需要服务器或数据库。
-- `.github/workflows/pages.yml`：推送到 `main` 后自动把 `site/` 发布到 GitHub Pages。
+- `gh-pages` 分支：GitHub Pages 实际发布的分支，根目录就是 `index.html` 与 `assets/`，不需要 Jekyll 构建。
+- `main` 分支的 `site/`：同一份静态站点的查阅副本，全部游戏逻辑、Three.js、样式与字体都在这里，不需要服务器或数据库。
 - `site/licenses/SmileySans-OFL.txt`：界面字体（得意黑 Smiley Sans）的 SIL OFL 许可证。
 
-> 维护者一次性设置：在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。默认的 `GITHUB_TOKEN` 无法自行开启 Pages，因此首次上线前需要管理员在网页上选择一次。如果页面里没有 GitHub Actions 选项，也可以选择 **Deploy from a branch → gh-pages → /(root) → Save**（仓库已准备 `gh-pages` 发布分支）。
+> 部署方式：推送到 `gh-pages` 分支后，GitHub Pages 会自动发布根目录内容。更新游戏时替换 `gh-pages` 根目录的静态文件并推送；如果 Pages 未自动发布，可在 **Settings → Pages → Build and deployment → Source** 选择 **Deploy from a branch → gh-pages → /(root) → Save**。
 
 ## 本地预览
 
