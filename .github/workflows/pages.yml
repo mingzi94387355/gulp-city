@@ -23,10 +23,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Enable or configure GitHub Pages
+      # One-time repository setting: Settings → Pages → Source = GitHub Actions.
+      # (The default GITHUB_TOKEN cannot turn Pages on by itself; enablement: true would fail here.)
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:

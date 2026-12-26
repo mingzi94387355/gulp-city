@@ -19,6 +19,8 @@
 - `.github/workflows/pages.yml`：推送到 `main` 后自动把 `site/` 发布到 GitHub Pages。
 - `site/licenses/SmileySans-OFL.txt`：界面字体（得意黑 Smiley Sans）的 SIL OFL 许可证。
 
+> 维护者一次性设置：在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。默认的 `GITHUB_TOKEN` 无法自行开启 Pages，因此首次上线前需要管理员在网页上选择一次。如果页面里没有 GitHub Actions 选项，也可以选择 **Deploy from a branch → gh-pages → /(root) → Save**（仓库已准备 `gh-pages` 发布分支）。
+
 ## 本地预览
 
 在仓库根目录运行任意静态文件服务器，例如：
