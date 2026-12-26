@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <title>咕噜吞吞吞 · 一口吞座城</title>
+    <meta
+      name="description"
+      content="《咕噜吞吞吞》是一款原创 Three.js 增量吞噬小游戏：带着小蛋怪在糖果城里追甜点，越吃越大，六次进化，最后一口吞掉城堡蛋糕！拖动或点按就能玩，支持自动演示。"
+    />
+    <meta property="og:title" content="咕噜吞吞吞 · 一开始只敢吃糖豆，后来一口吞掉蛋糕塔" />
+    <meta
+      property="og:description"
+      content="原创 Three.js 增量吞噬小游戏：按住拖动带路，吃掉更小的东西，六次进化，最终吞下城堡蛋糕。打开链接立即试玩。"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#c8f3e7" />
+    <link rel="icon" type="image/svg+xml" href="./favicon-gulp.svg" />
+    <script type="module" crossorigin src="./assets/gulp-DLKMFOt3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/gulp-DT7CwR5o.css">
+  </head>
+  <body class="play-page gulp-page">
+    <div class="play-layout">
+      <aside class="desktop-rail" aria-label="咕噜吞吞吞 玩法介绍">
+        <span class="rail-kicker">Gulp City · 独立可玩原型</span>
+        <h1 class="rail-title">咕噜<br />吞吞吞</h1>
+        <p class="rail-copy">带着小蛋怪在糖果城里横冲直撞。碰到比自己小的，张嘴就吞；每吃一口，你就大一圈。</p>
+        <ol class="rail-steps">
+          <li class="rail-step"><span class="rail-step__num">1</span><span>按住拖动、点按地面，或用 WASD 带路</span></li>
+          <li class="rail-step"><span class="rail-step__num">2</span><span>靠近更小的甜点、车辆、树和屋子，自动张口吞掉</span></li>
+          <li class="rail-step"><span class="rail-step__num">3</span><span>吃满进化值变大，六次进化后吞掉终点的城堡蛋糕</span></li>
+        </ol>
+        <span class="rail-sticker">比你小 = 能吃 ✦ 比你大 = 绕开</span>
+        <p class="rail-meta">单局约 2–3 分钟 · 有明确终局 · 手机 / 电脑都能玩</p>
+      </aside>
+
+      <main class="play-stage" id="stage">
+        <canvas
+          id="game-canvas"
+          class="game-canvas"
+          tabindex="0"
+          role="application"
+          aria-label="咕噜吞吞吞：拖动、点按或使用 WASD 移动小蛋怪，吞掉比自己小的食物，逐步进化，最后吃掉城堡蛋糕。"
+        ></canvas>
+        <div class="float-layer" id="float-layer" aria-hidden="true"></div>
+
+        <div class="stage-ui">
+          <div class="ui-top">
+            <div class="brand-chip brand-chip--label" aria-label="咕噜吞吞吞 独立试玩版">
+              <span class="brand-chip__logo brand-chip__logo--gulp" aria-hidden="true">咕</span>
+              <span class="brand-chip__name">GULP CITY</span>
+              <span class="brand-chip__tag">独立试玩版</span>
+            </div>
+            <div class="ui-actions">
+              <button class="round-btn" id="mute-btn" type="button" aria-label="关闭声音"></button>
+            </div>
+          </div>
+
+          <div class="gulp-hud">
+            <div class="stat-card stu-size-card">
+              <span class="stat-card__label">当前体型</span>
+              <div class="stat-card__row">
+                <strong class="stat-card__value" id="size-mult">×1.0</strong>
+                <span class="stage-name" id="stage-name">小不点</span>
+              </div>
+            </div>
+            <div class="stat-card stat-card--eaten">
+              <span class="stat-card__label">已吞</span>
+              <div class="stat-card__row stat-card__row--right">
+                <strong class="stat-card__value stat-card__value--ink" id="eaten-count">0</strong>
+                <span class="stat-card__unit">口</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="growth-panel">
+            <div class="growth-panel__head">
+              <span class="growth-panel__now"><i aria-hidden="true"></i><span id="growth-stage">小不点</span></span>
+              <span class="growth-panel__next" id="growth-next">下一形态：贪吃鬼</span>
+            </div>
+            <div class="growth-bar" role="progressbar" aria-label="进化进度" aria-valuemin="0" aria-valuemax="245" aria-valuenow="0" id="growth-bar">
+              <i class="growth-bar__fill" id="growth-fill"></i>
+              <span class="growth-bar__ticks" id="growth-ticks" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="combo-chip" id="combo-chip" aria-hidden="true">
+            <b>×<span id="combo-val">2</span></b>
+            <span>连吞</span>
+          </div>
+
+          <div class="evolve-banner" id="evolve-banner" aria-hidden="true">
+            <span class="evolve-banner__small">进化！</span>
+            <strong class="evolve-banner__name" id="evolve-name">贪吃鬼</strong>
+            <span class="evolve-banner__note">体型变大啦</span>
+          </div>
+
+          <div class="ui-spacer"></div>
+
+          <div class="hint-pill gulp-hint" id="gulp-hint">
+            <span>按住拖动 / 点按带路</span>
+            <span class="hint-sep" aria-hidden="true">·</span>
+            <span>吃掉更小的，变大！</span>
+          </div>
+        </div>
+
+        <button class="demo-banner" id="demo-banner" type="button">
+          <span class="demo-banner__dot" aria-hidden="true"></span>
+          演示中 · 点击画面接管
+        </button>
+
+        <div class="overlay" id="overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+          <div class="overlay-card gulp-overlay-card">
+            <span class="overlay__eyebrow" id="ov-eyebrow">通关！整座城都吃掉了</span>
+            <h2 class="overlay__title" id="ov-title">嗝～好饱！</h2>
+            <p class="overlay__copy" id="ov-copy">一开始只敢吃糖豆，最后连城堡蛋糕都没放过。</p>
+            <div class="overlay__score"><span id="ov-count">0</span><small>口</small></div>
+            <div class="overlay__meta">
+              <span>用时 <b id="ov-time">00:00</b></span>
+              <span>最高连吞 <b id="ov-combo">×1</b></span>
+              <span>进化 <b>6 次</b></span>
+            </div>
+            <span class="overlay__stamp" id="ov-stamp">从一颗糖豆，到一整座城</span>
+            <div class="overlay__actions">
+              <button class="btn btn--coral btn--wide" id="retry-btn" type="button">再吃一座城 <span class="btn__arrow" aria-hidden="true">→</span></button>
+            </div>
+            <div class="overlay__tertiary">
+              <a href="./?demo=1">看自动演示</a>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <aside class="desktop-rail" aria-label="咕噜吞吞吞 买量切片提示">
+        <span class="rail-kicker">剪辑台 · 12s Script</span>
+        <h2 class="rail-title" style="font-size: clamp(30px, 3vw, 44px)">从一颗糖，<br />到一座城。</h2>
+        <p class="rail-copy">想剪一条让人手痒的实机短片？这几个节拍最能说明玩法。</p>
+        <ol class="rail-steps">
+          <li class="rail-step"><span class="rail-step__num">0–2s</span><span>小小一只，追着糖豆和纸杯蛋糕跑，贴上「+4」</span></li>
+          <li class="rail-step"><span class="rail-step__num">3–7s</span><span>“进化！”体型连跳两级，刚才的汽车现在一口一个</span></li>
+          <li class="rail-step"><span class="rail-step__num">收尾</span><span>巨型蛋怪张开大嘴，把整座城堡蛋糕吞下去</span></li>
+        </ol>
+        <div class="rail-cta">
+          <a class="btn btn--ink btn--sm" href="./?demo=1" target="_blank" rel="noopener">▶ 打开自动演示</a>
+        </div>
+        <p class="rail-meta">链接后加 ?demo=1 自动试玩；点一下画面即可接管。</p>
+        <div class="rail-palette" aria-hidden="true">
+          <i style="background:#ffd15c"></i><i style="background:#ff8b6d"></i><i style="background:#ff80ac"></i><i style="background:#66d6bb"></i><i style="background:#6ccaff"></i><i style="background:#af96ff"></i>
+        </div>
+      </aside>
+    </div>
+
+    <div class="rotate-hint" role="status">
+      <div class="rotate-hint__card">
+        <span class="rotate-hint__icon" aria-hidden="true">📱</span>
+        <h2 class="rotate-hint__title">竖过来，糖果城才装得下</h2>
+        <p class="rotate-hint__copy">把手机转成竖屏，马上就能继续吞。</p>
+      </div>
+    </div>
+
+  </body>
+</html>
